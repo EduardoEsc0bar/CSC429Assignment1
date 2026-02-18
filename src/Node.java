@@ -8,7 +8,7 @@ import java.util.List;
 class Node {
     List<Integer> keys;
     List<Node> child;
-    List<Integer> values;
+    List<Employee> values;
     int m;
     Node parent;
 
@@ -18,8 +18,6 @@ class Node {
         child = new ArrayList<>();
         values = new ArrayList<>();
     }
-
-
 
     public Node getParent() {
         return parent;
@@ -37,11 +35,11 @@ class Node {
         this.m = m;
     }
 
-    public List<Integer> getValues() {
+    public List<Employee> getValues() {
         return values;
     }
 
-    public void setValues(List<Integer> values) {
+    public void setValues(List<Employee> values) {
         this.values = values;
     }
 
@@ -62,16 +60,15 @@ class Node {
     }
 
     public Node getChild(int targetKey) {
-        for (int i = 0; i < keys.size() - 1; i++) {
-            if (keys.get(i).equals(targetKey)) {
-                return child.get(i);
-            }
+        int i = 0;
+        while (i < keys.size() && targetKey > keys.get(i)) {
+            i++;
         }
-        return child.get(keys.size() - 1);
+        return child.get(i);
     }
 
     public void setParentOnAllChildren(Node newParent) {
-        for (int i = 0; i < child.size() - 1; i++) {
+        for (int i = 0; i < child.size(); i++) {
             child.get(i).setParent(newParent);
         }
     }
@@ -94,7 +91,7 @@ class Node {
         node.setParent(this.parent);
 
         //Only adding keys/values/children for items in the given index range
-        for(int i = startIndex; i < endIndex; i++) {
+        for(int i = startIndex; i <= endIndex; i++) {
             //Add the current key to the new node's list of keys
             node.keys.add(this.keys.get(i));
 
@@ -114,61 +111,101 @@ class Node {
 
         return node;
     }
+//DIRECTLY OFF OF PSEUDOCODE
+//     public void insert(int key, Employee value, Node childForKey) {
+//        keys.add(key);
+//        values.add(value);
+//
+//        if (childForKey != null) {
+//            this.child.add(childForKey);
+//        }
+//
+//        int i;
+//        i = keys.size() - 1;
+//
+//        while((i>0) && (keys.get(i-1) > keys.get(i))) {
+//            int temp;
+//            temp = keys.get(i);
+//            keys.set(i, keys.get(i-1));
+//            keys.set(i-1, temp);
+//
+//            Employee temp1;
+//            temp1 = values.get(i);
+//            values.set(i, values.get(i-1));
+//            values.set(i-1, temp1);
+//            if (childForKey != null) {
+//                temp = childForKey.keys.get(i);
+//                childForKey.keys.set(i, childForKey.keys.get(i+1));
+//                childForKey.keys.set(i+1, temp);
+//            }
+//            i--;
+//        }
+//    }
 
-    public void insert(int key, int value, Node childForKey) {
-        childForKey.keys.add(key);
-        childForKey.values.add(value);
+    //i could not get psuedocode insert to work, so created this new one as needed
+    public void insert(int key, Employee value, Node childForKey) {
+        int i = 0;
+        while (i < keys.size() && keys.get(i) < key) {
+            i++;
+        }
+
+        if (i < keys.size() && keys.get(i) == key) {
+            values.set(i, value);
+            return;
+        }
+
+        keys.add(i, key);
+        values.add(i, value);
 
         if (childForKey != null) {
-            this.child.add(childForKey);
-        }
-
-        int i;
-        i = keys.size() - 1;
-
-        while((i>0) && (keys.get(i-1) > keys.get(i))) {
-            int temp;
-            temp = keys.get(i);
-            keys.set(i, keys.get(i-1));
-            keys.set(i-1, temp);
-
-            temp = values.get(i);
-            values.set(i, values.get(i-1));
-            values.set(i-1, temp);
-            if (childForKey != null) {
-                temp = childForKey.keys.get(i);
-                childForKey.keys.set(i, childForKey.keys.get(i+1));
-                childForKey.keys.set(i+1, temp);
-            }
-            i--;
+            child.add(i + 1, childForKey);
+            childForKey.parent = this;
         }
     }
 
-    public void removeRange(int startIndex, int endIndex) {
-        List<Integer> originalKeys = new ArrayList<>(this.keys);
-        List<Integer> originalValues = new ArrayList<>(this.values);
-        List<Node> originalChild = new ArrayList<>(this.child);
+//DIRECTLY OFF OF PSEUDOCODE
+    //    public void removeRange(int startIndex, int endIndex) {
+//        List<Integer> originalKeys = new ArrayList<>(this.keys);
+//        List<Employee> originalValues = new ArrayList<>(this.values);
+//        List<Node> originalChild = new ArrayList<>(this.child);
+//
+//        this.keys = new ArrayList<>();
+//        this.values = new ArrayList<>();
+//        this.child = new ArrayList<>();
+//
+//        for (int i = 0; i < originalKeys.size() - 1; i++) {
+//            if(!((i >= startIndex) && (i <= endIndex))) {
+//                this.keys.add(originalKeys.get(i));
+//                this.values.add(originalValues.get(i));
+//                if (originalChild.size() > 0) {
+//                    this.child.add(originalChild.get(i));
+//                }
+//            }
+//        }
+//
+//        if (endIndex < originalChild.size() - 1) {
+//            if (this.child.size() > 0) {
+//                this.child.add(originalChild.get(originalChild.size()-1));
+//            }
+//        }
+//    }
 
-        this.keys = new ArrayList<>();
-        this.values = new ArrayList<>();
-        this.child = new ArrayList<>();
-
-        for (int i = 0; i < originalKeys.size() - 1; i++) {
-            if(!((i >= startIndex) && (i <= endIndex))) {
-                this.keys.add(originalKeys.get(i));
-                this.values.add(originalValues.get(i));
-                if (originalChild.size() > 0) {
-                    this.child.add(originalChild.get(i));
-                }
-            }
-        }
-
-        if (endIndex < originalChild.size() - 1) {
-            if (this.child.size() > 0) {
-                this.child.add(originalChild.get(originalChild.size()-1));
-            }
-        }
+    //"fixed removeRange" (in quotations since i know this works for this assignment, not 1000% sure it works as a whole
+public void removeRange(int startIndex, int endIndex) {
+    // Remove keys/values from startIndex to endIndex inclusive
+    for (int i = endIndex; i >= startIndex; i--) {
+        keys.remove(i);
+        values.remove(i);
     }
 
+    // If it IS an internal node, we must also remove children in the corresponding range.
+    //  When removing keys from start to end, also remove children from start+1 and end+1]
+    //      Since those are the "right-side" children of the removed keys.
+    if (!isLeaf()) {
+        for (int i = endIndex + 1; i >= startIndex + 1; i--) {
+            child.remove(i);
+        }
+    }
+}
 
 }
